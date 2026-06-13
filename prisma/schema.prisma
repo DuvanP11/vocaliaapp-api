@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  avatarUrl        String?
+  googleId         String?   @unique
+  goals            String[]
+  experience       String    @default("absolute-beginner")
+  dailyGoalMinutes Int       @default(15)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  progress   Progress?
+  sessions   PracticeSession[]
+  coachPlans CoachPlan[]
+}
+
+model Progress {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentLevel         Int       @default(1)
+  completedLessons     String[]
+  completedExercises   String[]
+  lessonScores         Json      @default("{}")
+  totalPracticeMinutes Int       @default(0)
+  currentStreak        Int       @default(0)
+  longestStreak        Int       @default(0)
+  lastPracticeDate     DateTime?
+  achievements         String[]
+  vocalAssessment      Json?
+  updatedAt            DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model PracticeSession {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date               DateTime @default(now())
+  durationMinutes    Int
+  exercisesCompleted Int
+  avgPitchAccuracy   Float
+  notesReached       String[]
+  lessonId           String?
+  createdAt          DateTime @default(now())
+
+  @@index([userId])
+}
+
+model CoachPlan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      Json
+  analysis  Json
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
